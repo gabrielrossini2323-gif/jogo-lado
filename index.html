@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Subway Surfers</title>
+    <style>
+        :root {
+            --lane-width: 100px;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #333;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        #game-container {
+            position: relative;
+            width: calc(var(--lane-width) * 3);
+            height: 600px;
+            background: linear-gradient(#555, #222);
+            border: 4px solid #fff;
+            overflow: hidden;
+        }
+
+        /* Linhas das faixas */
+        .lane-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Jogador */
+        #player {
+            position: absolute;
+            bottom: 50px;
+            width: 60px;
+            height: 80px;
+            background-color: #ffde00;
+            border-radius: 10px;
+            transition: left 0.1s ease-out, bottom 0.3s ease-out;
+            z-index: 10;
+        }
+
+        /* Obstáculo */
+        .obstacle {
+            position: absolute;
+            width: 70px;
+            height: 50px;
+            background-color: #e74c3c;
+            border-radius: 5px;
+            top: -100px;
+        }
+
+        #score {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-size: 24px;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="score">Pontos: 0</div>
+    <div id="game-container">
+        <!-- Divisórias visuais -->
+        <div class="lane-line" style="left: 100px;"></div>
+        <div class="lane-line" style="left: 200px;"></div>
+        
+        <div id="player"></div>
+    </div>
+
+    <script>
+        const container = document.getElementById('game-container');
+        const player = document.getElementById('player');
+        const scoreElement = document.getElementById('score');
+
+        let lane = 1; // 0: Esquerda, 1: Centro, 2: Direita
+        const lanePositions = [20, 120, 220]; // Posições horizontais (left)
+        let score = 0;
+        let isJumping = false;
+        let gameActive = true;
+
+        // Atualiza posição do jogador
+        function updatePlayerPosition() {
+            player.style.left = lanePositions[lane] + 'px';
+        }
+
+        // Controles
+        document.addEventListener('keydown', (e) => {
+            if (!gameActive) return;
+
+            if (e.key === 'ArrowLeft' && lane > 0) {
+                lane--;
+            } else if (e.key === 'ArrowRight' && lane < 2) {
+                lane++;
+            } else if ((e.key === 'ArrowUp' || e.key === ' ') && !isJumping) {
+                jump();
+            }
+            updatePlayerPosition();
+        });
+
+        function jump() {
+            isJumping = true;
+            player.style.bottom = '150px';
+            setTimeout(() => {
+                player.style.bottom = '50px';
+                setTimeout(() => isJumping = false, 300);
+            }, 300);
+        }
+
+        // Gerar Obstáculos
+        function createObstacle() {
+            if (!gameActive) return;
+
+            const obs = document.createElement('div');
+            obs.classList.add('obstacle');
+            const obsLane = Math.floor(Math.random() * 3);
+            obs.style.left = (lanePositions[obsLane] + 5) + 'px';
+            container.appendChild(obs);
+
+            let obsPos = -100;
+            const gameSpeed = 5 + Math.floor(score / 10); // Aumenta velocidade gradualmente
+
+            const moveInterval = setInterval(() => {
+                if (!gameActive) {
+                    clearInterval(moveInterval);
+                    return;
+                }
+
+                obsPos += gameSpeed;
+                obs.style.top = obsPos + 'px';
+
+                // Colisão
+                if (obsPos > 470 && obsPos < 530 && lane === obsLane && !isJumping) {
+                    gameOver();
+                }
+
+                // Passou pelo jogador
+                if (obsPos > 600) {
+                    clearInterval(moveInterval);
+                    obs.remove();
+                    score++;
+                    scoreElement.innerText = `Pontos: ${score}`;
+                }
+            }, 20);
+        }
+
+        function gameOver() {
+            gameActive = false;
+            alert(`Game Over! Sua pontuação: ${score}`);
+            location.reload();
+        }
+
+        // Loop de criação de obstáculos
+        setInterval(createObstacle, 1500);
+        updatePlayerPosition();
+
+    </script>
+</body>
+</html>

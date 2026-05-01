@@ -1,0 +1,71 @@
+:root {
+    --bg-color: #2c3e50;
+    --player-color: #f1c40f;
+    --obstacle-color: #e74c3c;
+    --lane-width: 100px;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #1a1a1a;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+}
+
+#ui {
+    position: absolute;
+    top: 20px;
+    z-index: 100;
+}
+
+#score {
+    color: white;
+    font-size: 2rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+#game-container {
+    position: relative;
+    width: 300px; /* 3 faixas de 100px */
+    height: 600px;
+    background: linear-gradient(to bottom, #34495e, #2c3e50);
+    border: 5px solid #ecf0f1;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.lane-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+#player {
+    position: absolute;
+    bottom: 40px;
+    width: 60px;
+    height: 80px;
+    background-color: var(--player-color);
+    border-radius: 8px;
+    /* Transição suave para mudança de faixa e pulo */
+    transition: left 0.15s ease-out, bottom 0.25s ease-out, transform 0.25s;
+    z-index: 10;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.obstacle {
+    position: absolute;
+    width: 70px;
+    height: 60px;
+    background-color: var(--obstacle-color);
+    border-radius: 5px;
+    z-index: 5;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+}
